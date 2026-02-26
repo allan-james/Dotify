@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>领航员计划 · AI 驱动成长设计系统</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- ECharts CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <!-- 自定义主题配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              900: '#051322',
+              800: '#071a30',
+              700: '#0b2440',
+              600: '#10345a',
+              500: '#1554a1'
+            },
+            accent: {
+              500: '#38bdf8',
+              400: '#7dd3fc'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-brand-900 text-slate-100 min-h-screen">
+  <!-- 顶部导航 -->
+  <header class="border-b border-slate-800 bg-brand-900/95 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto flex items-center justify-between px-4 py-3">
+      <div class="flex items-center gap-2">
+        <div class="h-8 w-8 rounded-lg bg-gradient-to-br from-accent-500 to-brand-500 flex items-center justify-center text-xs font-bold">
+          AI
+        </div>
+        <div>
+          <div class="text-sm uppercase tracking-[0.25em] text-slate-400">Navigator</div>
+          <div class="text-sm font-semibold text-slate-100">领航员计划 · Growth OS</div>
+        </div>
+      </div>
+      <!-- 中央 AI 工具栏占位 -->
+      <div class="flex-1 max-w-xl mx-6">
+        <div class="flex items-center gap-2 bg-brand-800/80 border border-slate-700 rounded-full px-3 py-1.5 text-xs">
+          <span class="px-2 py-0.5 rounded-full bg-brand-700 text-[10px] tracking-wide text-slate-200">AI 控制台</span>
+          <input
+            id="ai-query-input"
+            type="text"
+            placeholder="向领航员咨询：例如『帮我把竞赛经历转成简历亮点』"
+            class="flex-1 bg-transparent outline-none text-xs placeholder:text-slate-500"
+          />
+          <button
+            id="ai-query-button"
+            class="text-[11px] px-3 py-1 rounded-full bg-accent-500 text-brand-900 font-semibold hover:bg-accent-400 transition"
+          >
+            询问
+          </button>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 text-xs text-slate-400">
+        <span id="user-tag" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-brand-800/80 border border-slate-700">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          Beta·大学生
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-4 md:p-6 space-y-4 md:space-y-6">
+    <!-- 顶部两列：初始评估 + 雷达小地图 -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6 mt-2">
+      <!-- 初始评估（入职） -->
+      <div class="lg:col-span-2 bg-brand-800/80 border border-slate-700 rounded-2xl p-4 md:p-5 shadow-lg shadow-black/30">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-semibold tracking-wide text-slate-100">初始评估 · Onboarding</h2>
+            <p class="text-xs text-slate-400 mt-1">用 2 分钟建立你的「数字画像」，AI 将据此设计成长路径。</p>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] text-slate-400">
+            <span id="onboarding-step-indicator">步骤 1 / 3</span>
+          </div>
+        </div>
+
+        <!-- 步骤进度条 -->
+        <div class="w-full bg-brand-900/80 rounded-full h-1.5 mb-4">
+          <div id="onboarding-progress-bar" class="h-1.5 rounded-full bg-accent-500 transition-all duration-300" style="width: 33%;"></div>
+        </div>
+
+        <!-- 多步骤表单 -->
+        <form id="onboarding-form" class="space-y-4 text-xs">
+          <!-- Step 1: 基本信息 -->
+          <div data-step="1" class="onboarding-step space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] text-slate-300 mb-1">学校 / 院系</label>
+                <input
+                  type="text"
+                  name="school"
+                  class="w-full bg-brand-900/60 border border-slate-700 rounded-lg px-3 py-2 outline-none text-xs focus:border-accent-500"
+                  placeholder="例如：XX 大学 · 经济管理学院"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-300 mb-1">专业</label>
+                <input
+                  type="text"
+                  name="major"
+                  class="w-full bg-brand-900/60 border border-slate-700 rounded-lg px-3 py-2 outline-none text-xs focus:border-accent-500"
+                  placeholder="例如：金融学 / 计算机科学"
+                />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] text-slate-300 mb-1">年级</label>
+                <select
+                  name="grade"
+                  class="w-full bg-brand-900/60 border border-slate-700 rounded-lg px-3 py-2 outline-none text-xs focus:border-accent-500"
+                >
+                  <option value="">请选择</option>
+                  <option value="freshman">大一</option>
+                  <option value="sophomore">大二</option>
+                  <option value="junior">大三</option>
+                  <option value="senior">大四 / 保研</option>
+                  <option value="graduate">研究生</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-300 mb-1">GPA / 平均绩点</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  name="gpa"
+                  class="w-full bg-brand-900/60 border border-slate-700 rounded-lg px-3 py-2 outline-none text-xs focus:border-accent-500"
+                  placeholder="例如：3.6 / 4.0"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-300 mb-1">成绩分位（大致）</label>
+                <select
+                  name="rank"
+                  class="w-full bg-brand-900/60 border border-slate-700 rounded-lg px-3 py-2 outline-none text-xs focus:border-accent-500"
+                >
+                  <option value="">请选择</option>
+                  <option value="top10">前 10%</option>
+                  <option value="top30">前 30%</option>
+                  <option value="middle">中间区间</option>
+                  <option value="bottom">需要提升</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: 竞赛与经历 -->
+          <div data-step="2" class="onboarding-step space-y-3 hidden">
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1">
+                竞赛与奖项（可多选）
+              </label>
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-[11px]">
+                <label class="flex items-center gap-1.5 bg-brand-900/60 border border-slate-700 rounded-lg px-2 py-1.5 cursor-pointer hover:border-accent-500">
+                  <input type="checkbox" name="awards" value="math" class="h-3 w-3" />
+                  <span>数学建模 / 数学竞赛</span>
+                </label>
+                <label class="flex items-center gap-1.5 bg-brand-900/60 border border-slate-700 rounded-lg px-2 py-1.5 cursor-pointer hover:border-accent-500">
+                  <input type="checkbox" name="awards" value="programming" class="h-3 w-3" />
+                  <span>编程竞赛 / ACM / 蓝桥</span>
+                </label>
+                <label class="flex items-center gap-1.5 bg-brand-900/60 border border-slate-700 rounded-lg px-2 py-1.5 cursor-pointer hover:border-accent-500">
+                  <input type="checkbox" name="awards" value="business" class="h-3 w-3" />
+                  <span>商业赛 / 策划赛</span>
+                </label>
+                <label class="flex items-center gap-1.5 bg-brand-900/60 border border-slate-700 rounded-lg px-2 py-1.5 cursor-pointer hover:border-accent-500">
+                  <input type="checkbox" name="awards" value="english" class="h-3 w-3" />
+                  <span>英语竞赛 / 演讲辩论</span>
+                </label>
+                <label class="flex items-center gap-1.5 bg-brand-900/60 border border-slate-700 rounded-lg px-2 py-1.5 cursor-pointer hover:border-accent-500">
+                  <input type="checkbox" name="awards" value="finance" class="h-3 w-3" />
+                  <span>金融 / 会计 / 投资分析</span>
+                </label>
+                <label class="flex items-center gap-1.5 bg-brand-900/60 border border-slate-700 rounded-lg px-2 py-1.5 cursor-pointer hover:border-accent-500">
+                  <input type="checkbox" name="awards" value="other" class="h-3 w-3" />
+                  <span>其他（在下方备注）</span>
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-300 mb-1">
+                简要描述一项你最「骄傲」的经历（1-3 句话）
+              </label>
+              <textarea
+                name="highlight"
+                rows="3"
+                class="w-full bg-brand-900/60 border border-slate-700 rounded-lg px-3 py-2 outline-none text-xs focus:border-accent-500 resize-none"
+                placeholder="例如：作为队长带领团队拿到全国二等奖 / 自主搭建了一个校园二手交易小程序..."
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Step 3: 软技能自评 + AI 聊天占位 -->
+          <div data-step="3" class="onboarding-step space-y-3 hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] text-slate-300 mb-2">
+                  软技能自评（0-10）
+                </label>
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] text-slate-300">沟通表达</span>
+                    <input type="range" min="0" max="10" value="5" name="soft_communication" class="flex-1 accent-accent-500" />
+                    <span id="soft_communication_value" class="w-6 text-right text-[11px] text-slate-300">5</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] text-slate-300">领导协作</span>
+                    <input type="range" min="0" max="10" value="5" name="soft_leadership" class="flex-1 accent-accent-500" />
+                    <span id="soft_leadership_value" class="w-6 text-right text-[11px] text-slate-300">5</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] text-slate-300">自驱执行</span>
+                    <input type="range" min="0" max="10" value="5" name="soft_execution" class="flex-1 accent-accent-500" />
+                    <span id="soft_execution_value" class="w-6 text-right text-[11px] text-slate-300">5</span>
+                  </div>
+                </div>
+              </div>
+              <!-- AI 聊天占位卡片 -->
+              <div class="bg-brand-900/60 border border-dashed border-slate-700 rounded-lg p-3 flex flex-col text-[11px]">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-slate-300">AI 软技能访谈</span>
+                  <span class="px-2 py-0.5 rounded-full bg-brand-800 text-[10px] text-slate-400">即将开启</span>
+                </div>
+                <p class="text-slate-400 mb-2">
+                  完成初始表单后，将自动启动一轮 3-5 个问题的 AI 访谈，对你的软技能做更细致的定性分析。
+                </p>
+                <div class="flex-1 bg-brand-900/80 rounded-md border border-slate-800 text-[11px] text-slate-500 flex items-center justify-center">
+                  <span>AI 对话界面占位（当前接入 DeepSeek API）</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 按钮区域 -->
+          <div class="flex items-center justify-between pt-3 border-t border-slate-800 mt-2">
+            <button
+              type="button"
+              id="onboarding-prev"
+              class="px-3 py-1.5 rounded-full border border-slate-700 text-[11px] text-slate-300 hover:border-slate-500 disabled:opacity-40 disabled:hover:border-slate-700"
+              disabled
+            >
+              上一步
+            </button>
+            <div class="flex items-center gap-2 text-[11px] text-slate-400">
+              <span id="onboarding-hint">填写完成后将自动生成 8 维技能雷达图</span>
+            </div>
+            <button
+              type="button"
+              id="onboarding-next"
+              class="px-4 py-1.5 rounded-full bg-accent-500 text-brand-900 text-[11px] font-semibold hover:bg-accent-400 transition"
+            >
+              下一步
+            </button>
+            <button
+              type="submit"
+              id="onboarding-submit"
+              class="hidden px-4 py-1.5 rounded-full bg-emerald-400 text-brand-900 text-[11px] font-semibold hover:bg-emerald-300 transition"
+            >
+              完成评估并生成雷达图
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 雷达小地图 -->
+      <div class="bg-brand-800/80 border border-slate-700 rounded-2xl p-4 md:p-5 flex flex-col shadow-lg shadow-black/30">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-semibold tracking-wide text-slate-100">技能雷达 · 小地图</h2>
+            <p class="text-[11px] text-slate-400 mt-1">根据你的评估生成的 8 维能力画像。</p>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-brand-900/80 text-slate-400 border border-slate-700">
+            实时更新
+          </span>
+        </div>
+        <div id="radar-chart" class="flex-1 min-h-[220px] md:min-h-[260px]"></div>
+        <p class="mt-2 text-[11px] text-slate-500">
+          初始数据为占位值；完成入职评估与 AI 访谈后，将重算各维度得分，并驱动任务推荐逻辑。
+        </p>
+      </div>
+    </section>
+
+    <!-- 增长作战室主控制面板（基础 UI） -->
+    <section class="bg-brand-800/80 border border-slate-700 rounded-2xl p-4 md:p-5 shadow-lg shadow-black/30">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
+        <div>
+          <h2 class="text-sm font-semibold tracking-wide text-slate-100">增长作战室 · Growth War Room</h2>
+          <p class="text-xs text-slate-400 mt-1">把职业愿景拆解为日常「动态执行循环」：日任务 → 周里程碑 → 月度目标。</p>
+        </div>
+        <!-- 三层视图切换 -->
+        <div class="inline-flex items-center bg-brand-900/80 border border-slate-700 rounded-full text-[11px] p-0.5">
+          <button
+            data-view="daily"
+            class="px-3 py-1 rounded-full bg-accent-500 text-brand-900 font-semibold"
+          >
+            日 · 微任务
+          </button>
+          <button
+            data-view="weekly"
+            class="px-3 py-1 rounded-full text-slate-300 hover:text-white"
+          >
+            周 · 里程碑
+          </button>
+          <button
+            data-view="monthly"
+            class="px-3 py-1 rounded-full text-slate-300 hover:text-white"
+          >
+            月 · 目标
+          </button>
+        </div>
+      </div>
+
+      <!-- 进度条 -->
+      <div class="space-y-2 mb-4">
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span id="progress-label">今日执行进度</span>
+          <span id="progress-value">0 / 0 · 0%</span>
+        </div>
+        <div class="w-full bg-brand-900/80 rounded-full h-2 overflow-hidden">
+          <div id="progress-bar" class="h-2 rounded-full bg-gradient-to-r from-accent-500 via-emerald-400 to-amber-300 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- 三列：任务列表 / 任务供应站预览 / 数字肖像占位 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <!-- 当前层级任务列表（占位） -->
+        <div class="md:col-span-1 bg-brand-900/60 border border-slate-800 rounded-xl p-3 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] text-slate-300">当前层级任务列表</span>
+            <span class="text-[10px] text-slate-500">极简视图 · 降低认知负荷</span>
+          </div>
+          <div id="task-list" class="space-y-2">
+            <!-- 后续由 JS 注入任务卡片 -->
+            <p class="text-[11px] text-slate-500">
+              完成初始评估后，将自动为你生成 3-5 个建议任务，优先填补雷达图中的短板。
+            </p>
+          </div>
+        </div>
+
+        <!-- 任务供应站预览（根据雷达差距推荐） -->
+        <div class="md:col-span-1 bg-brand-900/60 border border-slate-800 rounded-xl p-3 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] text-slate-300">任务供应站 · Micro Tasks</span>
+            <span class="text-[10px] text-slate-500">AI 时代技能 + 传统学术</span>
+          </div>
+          <div class="space-y-2 text-[11px] text-slate-400">
+            <div class="flex items-center justify-between">
+              <span>根据雷达差距自动推荐今日优先任务。</span>
+              <button
+                id="refresh-recommendations"
+                class="px-2 py-1 rounded-full border border-slate-700 text-[10px] hover:border-accent-500 hover:text-slate-200"
+              >
+                刷新
+              </button>
+            </div>
+            <div id="task-supply-list" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+              <!-- 由 JS 动态注入推荐任务卡 -->
+            </div>
+            <p class="text-[10px] text-slate-500">
+              任务卡包含预计时间、技能加成（如「会计 +3」）和可验证的交付成果，完成后可加入证据链。
+            </p>
+          </div>
+        </div>
+
+        <!-- 数字肖像与证据链 -->
+        <div class="md:col-span-1 bg-brand-900/60 border border-slate-800 rounded-xl p-3 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] text-slate-300">数字肖像 · 证据链</span>
+            <span class="text-[10px] text-slate-500">「为什么你是 +5」</span>
+          </div>
+          <div class="space-y-2 text-[11px] text-slate-400">
+            <div id="evidence-list" class="space-y-1">
+              <!-- 由 JS 动态注入加分记录 -->
+            </div>
+            <p class="text-[10px] text-slate-500">
+              当你在左侧勾选完成带有技能标签的任务时，这里会追加一条「技能 +N」记录，形成长期可追溯的成长证据链。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- AI 软技能访谈侧栏（用于 DeepSeek/大模型访谈） -->
+  <aside
+    id="ai-interview-panel"
+    class="fixed right-4 bottom-4 w-80 max-w-[90vw] bg-brand-800/95 border border-slate-700 rounded-2xl shadow-2xl shadow-black/40 backdrop-blur text-xs flex flex-col overflow-hidden hidden"
+  >
+    <div class="flex items-center justify-between px-3 py-2 border-b border-slate-800 bg-brand-900/80">
+      <div>
+        <p class="text-[11px] text-slate-200">AI 软技能访谈</p>
+        <p class="text-[10px] text-slate-500">基于你的画像提出 3-5 个深挖问题</p>
+      </div>
+      <button
+        id="ai-interview-close"
+        class="text-[11px] text-slate-400 hover:text-slate-200"
+      >
+        关闭
+      </button>
+    </div>
+    <div
+      id="ai-interview-messages"
+      class="flex-1 px-3 py-2 space-y-2 overflow-y-auto"
+    >
+      <!-- JS 将在入职评估完成或 AI 控制台提问后插入内容 -->
+    </div>
+    <div class="px-3 py-2 border-t border-slate-800 bg-brand-900/90 text-[10px] text-slate-500">
+      当前通过 DeepSeek API 生成访谈问题与回答，后续可替换为任意大模型服务。
+    </div>
+  </aside>
+
+  <script src="./config.local.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
+
